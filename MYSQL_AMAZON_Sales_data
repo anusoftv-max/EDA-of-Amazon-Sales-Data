@@ -1,0 +1,142 @@
+Project Description
+
+This capstone project focuses on analyzing Amazon sales data to gain valuable business insights and identify the key factors influencing sales performance across different branches. Through exploratory data analysis, various sales, customer, and revenue-related patterns were examined to support data-driven decision-making.
+
+Key insights identified include:
+
+Determined the highest revenue-generating product line.
+Analyzed the most preferred payment method used by customers.
+Identified the most frequent customer type.
+Found the month with the highest overall sales.
+Determined the city generating the highest revenue.
+Analyzed gender distribution across different branches.
+Examined customer rating trends and satisfaction patterns.
+
+==============================================================================================
+use amazon_sales;
+select * from amazon_data;
+ALTER TABLE amazon_data ADD timeofday VARCHAR(20);
+
+UPDATE amazon_data
+SET timeofday = 
+    CASE
+        WHEN time BETWEEN '00:00:00' AND '12:00:00' THEN 'Morning'
+        WHEN time BETWEEN '12:01:00' AND '16:00:00' THEN 'Afternoon'
+        ELSE 'Evening'
+    END;
+    ALTER TABLE amazon_data ADD dayname VARCHAR(20);
+
+UPDATE amazon_data
+SET dayname = DAYNAME(date);
+ALTER TABLE amazon_data ADD monthname VARCHAR(20);
+
+UPDATE amazon_data
+SET monthname = MONTHNAME(date);
+select * from amazon_data;
+
+#### Product Analysis
+#Top product line by sales
+select product_line,sum(total)as revenue from amazon_data group by product_line order by
+revenue desc;
+
+###Sales Analysis
+#Revenue by month
+select monthname,sum(total) as revenue from amazon_data group by monthname order by revenue desc;
+
+###Highest COGS month
+select monthname,sum(cogs) as total_cogs from amazon_data group by monthname order by total_cogs desc;
+
+####👥 Customer Analysis
+#Most frequent customer type
+select customer_type,count(*) from amazon_data group by customer_type order by count(*) desc;
+
+### gender distribution
+select gender,count(*) from amazon_data group by gender order by count(*) desc;
+select * from amazon_data;
+====================================================================
+
+
+#####Business Questions To Answer:
+## 1.What is the count of distinct cities in the dataset?
+select count(distinct city) from amazon_data;
+##2.For each branch, what is the corresponding city?
+select distinct branch,city from amazon_data;
+##3.What is the count of distinct product lines in the dataset?
+select count(distinct product_line)asdistinct_product_lines from amazon_data ;
+##4.Which payment method occurs most frequently?
+select payment,count(*) from amazon_data group by payment order by count(*);
+##5.Which product line has the highest sales?
+select product_line,sum(total) as revenue from amazon_data group by product_line order by
+revenue desc;
+###6.How much revenue is generated each month?
+select monthname,sum(total)as revenue from amazon_data group by monthname order by revenue;
+###7.In which month did the cost of goods sold reach its peak?
+select sum(cogs)as total_cogs,monthname from amazon_data group by monthname 
+ order by total_cogs desc limit 1;
+ ###8.Which product line generated the highest revenue?
+ select  product_line,sum(total)as revenue from amazon_data group by product_line
+ order by revenue desc limit 1;
+ ###9.In which city was the highest revenue recorded?
+ select city,sum(total)as revenue from amazon_data group by city
+ order by revenue desc limit 1;
+ ###10.Which product line incurred the highest Value Added Tax?
+select product_line, SUM(tax_5_percent) as total_tax_5_percent
+from amazon_data
+group by product_line
+order by total_tax_5_percent desc;
+###11.For each product line, add a column indicating "Good" if its
+# sales are above average, otherwise "Bad."
+select product_line,case when avg(total)>(select avg(total) from amazon_data)then 'good'
+else 'bad' end from amazon_data group by product_line;
+###12.Identify the branch that exceeded the average number of products sold.
+select branch,sum(quantity)as total_quantity from amazon_data
+ group by branch having total_quantity >(select avg(quantity) from amazon_data);
+###.13Which product line is most frequently associated with each gender?
+select product_line,gender,count(*)as count from amazon_data
+ group by product_line order by count;
+ ###.14Calculate the average rating for each product line.
+ select avg(rating) as avg_rating,product_line from amazon_data group by product_line;
+ ###15.Count the sales occurrences for each time of day on every weekday.
+ select count(*)as count_sale,timeofday,dayname from amazon_data group by
+ timeofday , dayname order by count_sale;
+ ###16.Identify the customer type contributing the highest revenue.
+select sum(total)as revenue,customer_type from amazon_data
+ group by customer_type order by revenue desc limit 1;
+ ###17.Determine the city with the highest VAT percentage.
+ select city,avg(tax_5_percent)as avg_tax_5_percent from amazon_data
+ group by city order by avg_tax_5_percent desc limit 1;
+ ###18.Identify the customer type with the highest VAT payments.
+ select customer_type,sum(tax_5_percent)as total_tax_5_percent from amazon_data
+ group by customer_type order by total_tax_5_percent desc limit 1;
+ ###19.What is the count of distinct customer types in the dataset?
+ select count(distinct customer_type) from amazon_data;
+ ###.What is the count of distinct payment methods in the dataset?
+ select count(distinct payment)from amazon_data;
+ ###20.Which customer type occurs most frequently?
+ select customer_type,count(*)as count_of_customer 
+ from amazon_data group by customer_type order by count_of_customer desc limit 1;
+ ###22.Identify the customer type with the highest purchase frequency.
+ select customer_type,count(*) from amazon_data
+ group by customer_type order by count(*) desc limit 1 ;
+ ###23.Determine the predominant gender among customers.
+ select gender,count(*) from amazon_data group by gender order by count(*) ;
+
+ ###24Examine the distribution of genders within each branch.
+ select gender,branch,count(*) from amazon_data
+ group by branch,gender order by branch;
+
+###25.Identify the time of day when customers provide the most ratings.
+select timeofday,count(rating)as count_rating from amazon_data group by timeofday
+ order by count_rating desc limit 1;
+
+###26.Determine the time of day with the highest customer ratings for each branch.
+select timeofday,branch,avg(rating) as avg_rating from amazon_data
+ group by branch,timeofday order by branch,avg_rating desc; 
+
+###27.Identify the day of the week with the highest average ratings.
+select dayname,avg(rating)as avg_rating from amazon_data 
+group by dayname order by avg_rating desc;
+
+###28.Determine the day of the week with the highest average ratings for each branch.
+select dayname,avg(rating) as avg_rating,branch from amazon_data
+ group by branch,dayname order by branch,avg_rating desc;
